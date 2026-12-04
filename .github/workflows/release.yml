@@ -88,7 +88,7 @@ jobs:
             ""
             "Eski bir sürüme dönmek için [tüm sürümler](https://github.com/${{ github.repository }}/releases) sayfasından o sürümün kurulum dosyasını kurmanız yeterli. Ayarlarınız ve kaldığınız yerler silinmez."
             ""
-            "## “Windows bilgisayarınızı korudu” uyarısı"
+            "## 'Windows bilgisayarınızı korudu' uyarısı"
             "Uygulama kod imzalı olmadığı için Windows SmartScreen bu uyarıyı gösterebilir. **Ek bilgi → Yine de çalıştır** deyin. Dosyalar bu depodaki kaynak koddan GitHub Actions üzerinde derlenmiştir."
           ) -join "`n"
           Set-Content notes.md $notes -Encoding utf8
