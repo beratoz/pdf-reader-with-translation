@@ -12,6 +12,8 @@ permissions:
 
 jobs:
   windows:
+    # Elle tetiklenirse yalnızca bir sürüm etiketi seçildiğinde çalışsın
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -41,23 +43,53 @@ jobs:
         with:
           tagName: ${{ github.ref_name }}
           releaseName: "PDF Okuyucu ${{ github.ref_name }}"
-          releaseBody: |
-            ## İndirme
-            - **`..._x64-setup.exe`**: Kurulum dosyası (önerilen). Çift tıklayın, yönetici izni istemez; masaüstü ve Başlat menüsü kısayolu oluşturur.
-            - **`..._portable.exe`**: Kurulumsuz tek dosya. İstediğiniz klasöre koyup çalıştırın.
-
-            ## “Windows bilgisayarınızı korudu” uyarısı
-            Uygulama kod imzalı olmadığı için Windows SmartScreen bu uyarıyı gösterebilir. **Ek bilgi → Yine de çalıştır** deyin. Kaynak kodun tamamı bu depodadır ve dosya GitHub Actions üzerinde derlenmiştir.
+          releaseBody: "Sürüm notları hazırlanıyor…"
           releaseDraft: false
           prerelease: false
 
-      # Kurulumsuz (taşınabilir) exe'yi de aynı sürüme ekle
-      - name: Taşınabilir exe yükle
+      # Kurulumsuz exe'yi ve sürüm numarasız kopyaları ekle.
+      # Sürüm numarasız adlar README'deki "her zaman en son sürüm" bağlantısını besler:
+      #   releases/latest/download/PDF-Okuyucu-Kurulum.exe
+      # Sürüm numaralı dosyalar her sürümün kendi sayfasında kalır (eski sürüme dönmek için).
+      - name: Ek dosyaları yükle
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           $tag = "${{ github.ref_name }}"
-          $out = "PDF-Okuyucu_${tag}_portable.exe"
-          Copy-Item src-tauri/target/release/pdf-okuyucu.exe $out
-          gh release upload $tag $out --clobber
+          $setup = Get-ChildItem src-tauri/target/release/bundle/nsis/*-setup.exe | Select-Object -First 1
+          Copy-Item src-tauri/target/release/pdf-okuyucu.exe "PDF-Okuyucu_${tag}_portable.exe"
+          Copy-Item src-tauri/target/release/pdf-okuyucu.exe "PDF-Okuyucu-Tasinabilir.exe"
+          Copy-Item $setup.FullName "PDF-Okuyucu-Kurulum.exe"
+          gh release upload $tag "PDF-Okuyucu_${tag}_portable.exe" "PDF-Okuyucu-Tasinabilir.exe" "PDF-Okuyucu-Kurulum.exe" --clobber
+
+      # Sürüm notları: CHANGELOG.md içindeki bu sürümün bölümü + kurulum bilgisi
+      - name: Sürüm notlarını yaz
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $ver = $tag.TrimStart("v")
+          $lines = Get-Content CHANGELOG.md -Encoding utf8
+          $start = [Array]::FindIndex($lines, [Predicate[string]]{ param($l) $l -match "^## \[$([regex]::Escape($ver))\]" })
+          $section = @()
+          if ($start -ge 0) {
+            for ($i = $start + 1; $i -lt $lines.Count -and $lines[$i] -notmatch '^## \['; $i++) { $section += $lines[$i] }
+          }
+          $notes = @(
+            "## Bu sürümde"
+            ($section -join "`n").Trim()
+            ""
+            "## İndirme"
+            "- **PDF-Okuyucu-Kurulum.exe**: Kurulum dosyası (önerilen). Yönetici izni istemez; masaüstü ve Başlat menüsü kısayolu oluşturur."
+            "- **PDF-Okuyucu-Tasinabilir.exe**: Kurulumsuz tek dosya."
+            "- Aynı dosyaların sürüm numaralı kopyaları da aşağıdadır."
+            ""
+            "Eski bir sürüme dönmek için [tüm sürümler](https://github.com/${{ github.repository }}/releases) sayfasından o sürümün kurulum dosyasını kurmanız yeterli. Ayarlarınız ve kaldığınız yerler silinmez."
+            ""
+            "## “Windows bilgisayarınızı korudu” uyarısı"
+            "Uygulama kod imzalı olmadığı için Windows SmartScreen bu uyarıyı gösterebilir. **Ek bilgi → Yine de çalıştır** deyin. Dosyalar bu depodaki kaynak koddan GitHub Actions üzerinde derlenmiştir."
+          ) -join "`n"
+          Set-Content notes.md $notes -Encoding utf8
+          gh release edit $tag --notes-file notes.md

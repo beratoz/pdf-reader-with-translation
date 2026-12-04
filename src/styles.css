@@ -1510,3 +1510,252 @@ kbd {
 .ink-layer.active.eraser {
   cursor: cell;
 }
+
+/* ================================================================ Sekmeler */
+.panes {
+  flex: 1;
+  position: relative;
+  min-height: 0;
+}
+.pane {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+/* Arkadaki sekmeler gizli ama yerleşimi korunur: kaydırma konumu ve PDF çizimi bozulmaz */
+.pane:not(.active) {
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+.pane.active {
+  z-index: 1;
+}
+
+.tabbar {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 38px;
+  padding: 0 6px;
+  background: var(--panel-2);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  user-select: none;
+}
+.tab-home,
+.tab-new {
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 28px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.tab-home:hover,
+.tab-new:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.tab-home.active {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.tab-strip {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  height: 100%;
+  padding-top: 5px;
+}
+.tab-strip::-webkit-scrollbar {
+  display: none;
+}
+.tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: 0 1 210px;
+  min-width: 96px;
+  height: 32px;
+  padding: 0 6px 0 11px;
+  border-radius: 9px 9px 0 0;
+  color: var(--text-dim);
+  font-size: 12.5px;
+  cursor: default;
+  transition: background 0.12s, color 0.12s;
+}
+.tab:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.tab.active {
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: 0 -1px 0 var(--border), 1px 0 0 var(--border), -1px 0 0 var(--border);
+}
+/* Etkin sekme alttaki araç çubuğuyla birleşsin */
+.tab.active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: var(--panel);
+}
+/* Komşu pasif sekmeler arasında ince ayraç */
+.tab:not(.active):not(:hover) + .tab:not(.active):not(:hover)::before {
+  content: "";
+  position: absolute;
+  left: -2px;
+  top: 9px;
+  bottom: 9px;
+  width: 1px;
+  background: var(--border);
+}
+.tab.pinned {
+  flex: 0 0 auto;
+  min-width: 0;
+  padding: 0 11px;
+}
+.tab.dragging {
+  opacity: 0.85;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  z-index: 2;
+}
+.tab-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.tab-icon.pdf {
+  color: var(--pdf);
+}
+.tab-icon.md {
+  color: var(--md);
+}
+.tab-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tab-close {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+  flex-shrink: 0;
+  opacity: 0;
+}
+.tab:hover .tab-close,
+.tab.active .tab-close {
+  opacity: 1;
+}
+.tab-close:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.tab-menu {
+  position: fixed;
+  z-index: 300;
+  min-width: 210px;
+  padding: 5px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  animation: pop 0.12s ease-out;
+}
+.tab-menu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 10px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.tab-menu button:hover:not(:disabled) {
+  background: var(--hover);
+}
+.tab-menu button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.tab-menu-sep {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--border);
+}
+
+/* ================================================================ Sürükle-bırak */
+.drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  backdrop-filter: blur(3px);
+  pointer-events: none;
+  animation: fade 0.12s ease-out;
+}
+.drop-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: min(460px, 100%);
+  padding: 38px 30px;
+  border: 2px dashed var(--accent);
+  border-radius: 18px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+.drop-icon {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 26px;
+}
+.drop-title {
+  font-size: 16px;
+  font-weight: 650;
+}
+.drop-sub {
+  font-size: 13px;
+  color: var(--text-dim);
+}

@@ -6,10 +6,18 @@ seçtiğiniz metni çevirir, PDF üzerine çizim yapmanıza izin verir.
 *A lightweight Windows desktop reader for PDF and Markdown files: remembers where you left off,
 translates selected text, and lets you draw on PDFs. [English below ↓](#english)*
 
+### ⬇️ [Windows için indir (kurulum)](https://github.com/beratoz/pdf-reader-with-translation/releases/latest/download/PDF-Okuyucu-Kurulum.exe) · [Kurulumsuz sürüm](https://github.com/beratoz/pdf-reader-with-translation/releases/latest/download/PDF-Okuyucu-Tasinabilir.exe)
+
+> Yeşil **Code → Download ZIP** düğmesi yalnızca kaynak kodu indirir. Uygulamayı kullanmak için yukarıdaki bağlantıyı kullanın.
+> Önceki sürümler: [Tüm sürümler](https://github.com/beratoz/pdf-reader-with-translation/releases) · Değişiklikler: [CHANGELOG.md](CHANGELOG.md)
+
 ---
 
 ## Özellikler
 
+- **Sekmeler:** Birden çok belgeyi Chrome'daki gibi sekmelerde açın. Sekmeler sürüklenerek sıralanır, sabitlenebilir, orta tıkla kapanır; uygulama yeniden açılınca geri gelir.
+  - `Ctrl+W` kapat · `Ctrl+Shift+T` kapatılanı geri aç · `Ctrl+Tab` / `Ctrl+Shift+Tab` geçiş · `Ctrl+1…9` sekmeye git · `Ctrl+N` ana sayfa
+- **Sürükle-bırak:** PDF veya Markdown dosyasını pencereye sürükleyin, yeni sekmede açılır. Klasör bırakırsanız kütüphaneye eklenir.
 - **Klasör kütüphanesi:** Klasörlerinizi açın; alt klasörlerdeki `.pdf` ve `.md` dosyaları listelenir. Alt klasörler kapalı başlar, arama yapılabilir.
 - **Tümünü gör:** Bütün kitaplar klasörlere göre gruplanmış hâlde, PDF kapak görselleriyle görünür.
 - **Kaldığı yeri hatırlama:** PDF'te sayfa, konum ve yakınlaştırma; Markdown'da kaydırma konumu saklanır.
@@ -36,20 +44,19 @@ translates selected text, and lets you draw on PDFs. [English below ↓](#englis
 
 Depoya yanlışlıkla anahtar girmesine karşı üç kat koruma var:
 
-1. `.gitignore`: `.env`, `*.key`, `secrets.*` gibi dosyalar hariç tutulur.
-2. Commit öncesi kanca, `scripts/check-secrets.mjs` ile anahtar taraması yapar. Bir kez etkinleştirin:
-   ```powershell
-   git config core.hooksPath .githooks
-   ```
-3. GitHub Actions her gönderimde aynı taramayı çalıştırır.
+1. `.gitignore`: `.env`, `*.key`, `secrets.*`, `*.pdf` gibi dosyalar hariç tutulur.
+2. Commit ve push öncesi kancalar `scripts/check-secrets.mjs` ile anahtar taraması yapar. `npm install` bunları otomatik etkinleştirir.
+3. GitHub Actions her gönderimde hem dosyaları hem tüm commit geçmişini tarar.
 
-Elle taramak için: `npm run check:secrets`
+Elle taramak için: `npm run check:secrets` (dosyalar) · `npm run check:history` (tüm geçmiş)
 
 ## Kurulum (kullanıcılar için)
 
-1. [Releases](../../releases/latest) sayfasından **`PDF.Okuyucu_..._x64-setup.exe`** dosyasını indirin.
+1. **[PDF-Okuyucu-Kurulum.exe](https://github.com/beratoz/pdf-reader-with-translation/releases/latest/download/PDF-Okuyucu-Kurulum.exe)** dosyasını indirin (her zaman en son sürüm).
 2. Çift tıklayıp kurun. Yönetici izni istemez; masaüstü ve Başlat menüsü kısayolu oluşturur.
-3. Kurulum istemiyorsanız **`..._portable.exe`** dosyasını indirip doğrudan çalıştırabilirsiniz.
+3. Kurulum istemiyorsanız **[PDF-Okuyucu-Tasinabilir.exe](https://github.com/beratoz/pdf-reader-with-translation/releases/latest/download/PDF-Okuyucu-Tasinabilir.exe)** dosyasını indirip doğrudan çalıştırabilirsiniz.
+
+**Eski bir sürüme dönmek:** [Tüm sürümler](https://github.com/beratoz/pdf-reader-with-translation/releases) sayfasında her sürüm dosyalarıyla birlikte durur. İstediğiniz sürümün kurulum dosyasını indirip kurmanız yeterli; kurulum yeni sürümün üzerine eski sürümü yükleyebilir. Ayarlarınız, kaldığınız yerler ve API anahtarlarınız silinmez.
 
 **“Windows bilgisayarınızı korudu” uyarısı:** Uygulama kod imzalı olmadığı için Windows SmartScreen bu uyarıyı gösterebilir. **Ek bilgi → Yine de çalıştır** deyin. Dosyalar bu depodaki kaynak koddan GitHub Actions üzerinde derlenir.
 
@@ -68,11 +75,11 @@ Gerekenler: [Node.js](https://nodejs.org) 22+, [Rust](https://rustup.rs) ve Visu
 
 ```powershell
 npm install
-git config core.hooksPath .githooks
 npm run tauri dev
 ```
 
 - `npm run tauri build`: kurulum dosyası üretir (NSIS).
+- **Sürüm çıkarmak:** `package.json`, `src-tauri/Cargo.toml` ve `src-tauri/tauri.conf.json` içindeki sürümü artırın, `CHANGELOG.md`'ye ekleyin, ardından `git tag vX.Y.Z` ve `git push origin vX.Y.Z`. GitHub Actions kurulum dosyalarını derleyip sürüm sayfasına koyar. Eski sürümler silinmez.
 - `cd src-tauri; cargo test`: Rust birim testleri.
 - `npm run dev`: arayüzü normal tarayıcıda açar. Bu durumda `src/dev-mock.ts` Rust komutlarını taklit eder; üretim derlemesine girmez.
 
@@ -105,7 +112,11 @@ scripts/check-secrets.mjs  Anahtar taraması
 
 A lightweight Windows desktop reader for PDF and Markdown files, built with [Tauri 2](https://tauri.app), React and [PDF.js](https://mozilla.github.io/pdf.js/).
 
+**Download:** [Installer](https://github.com/beratoz/pdf-reader-with-translation/releases/latest/download/PDF-Okuyucu-Kurulum.exe) · [Portable](https://github.com/beratoz/pdf-reader-with-translation/releases/latest/download/PDF-Okuyucu-Tasinabilir.exe) · [All releases](https://github.com/beratoz/pdf-reader-with-translation/releases)
+
 **Features:**
+- Browser-style tabs (reorder, pin, middle-click close, `Ctrl+W`, `Ctrl+Shift+T`, `Ctrl+Tab`), restored on restart.
+- Drag and drop PDF / Markdown files (or a folder) onto the window.
 - Folder library with PDF cover thumbnails.
 - Remembers your reading position.
 - Favorites and recent files.
@@ -117,7 +128,7 @@ A lightweight Windows desktop reader for PDF and Markdown files, built with [Tau
 **Your API keys stay private.**
 - Keys entered in **Settings** are stored in the **Windows Credential Manager**, never in project files or the repository.
 - They are only sent to the provider you configured. Remote endpoints must use HTTPS.
-- A secret scanner (`npm run check:secrets`) runs as a pre-commit hook (`git config core.hooksPath .githooks`) and in CI.
+- A secret scanner runs as pre-commit and pre-push hooks (enabled automatically by `npm install`) and in CI over the full git history.
 
 **Development:**
 

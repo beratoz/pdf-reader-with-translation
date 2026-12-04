@@ -6,6 +6,7 @@ export const api = {
   readFileBytes: (path: string) => invoke<ArrayBuffer>("read_file_bytes", { path }),
   readTextFile: (path: string) => invoke<string>("read_text_file", { path }),
   pathExists: (path: string) => invoke<boolean>("path_exists", { path }),
+  pathIsDir: (path: string) => invoke<boolean>("path_is_dir", { path }),
 
   /** provider: anahtarın kasadaki adı ("deepl", "gemini" veya eklenen sağlayıcının kimliği) */
   /** Ek sağlayıcılarda originUrl zorunlu: anahtar bu adrese kilitlenir */

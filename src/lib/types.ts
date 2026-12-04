@@ -87,6 +87,30 @@ export interface Position {
   updated: number;
 }
 
+/** Açık bir sekme */
+export interface Tab {
+  id: string;
+  file: FileEntry;
+  pinned?: boolean;
+  /** Açılış sırası: okuyucu katmanları DOM'da bu sırayla durur, sekme taşınınca yerinden oynamaz */
+  opened: number;
+}
+
+/** Uygulama kapanırken kaydedilen sekme bilgisi (yeniden açılışta geri yüklenir) */
+export interface SessionTab {
+  path: string;
+  name: string;
+  kind: FileKind;
+  size: number;
+  pinned?: boolean;
+}
+
+export interface Session {
+  tabs: SessionTab[];
+  /** Etkin sekmenin yolu; null = ana sayfa */
+  active: string | null;
+}
+
 export interface RecentItem {
   path: string;
   name: string;

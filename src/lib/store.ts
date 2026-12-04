@@ -1,5 +1,5 @@
 import { load, type Store } from "@tauri-apps/plugin-store";
-import type { HistoryItem, Position, RecentItem, Settings } from "./types";
+import type { HistoryItem, Position, RecentItem, Session, Settings } from "./types";
 
 export const DEFAULT_SETTINGS: Settings = {
   theme: "light",
@@ -86,6 +86,16 @@ export async function saveRecent(recent: RecentItem[]) {
 }
 export async function savePositions(positions: Record<string, Position>) {
   await data().set("positions", positions);
+}
+
+// ---------------------------------------------------------------- Açık sekmeler
+
+export async function loadSession(): Promise<Session> {
+  const s = await data().get<Session>("session");
+  return { tabs: Array.isArray(s?.tabs) ? s.tabs : [], active: s?.active ?? null };
+}
+export async function saveSession(session: Session) {
+  await data().set("session", session);
 }
 
 // ---------------------------------------------------------------- Çeviri geçmişi (belge başına)

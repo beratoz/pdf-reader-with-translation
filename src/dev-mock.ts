@@ -175,6 +175,11 @@ mockIPC(
         return FILES;
       case "path_exists":
         return true;
+      case "path_is_dir":
+        return !/\.\w+$/.test(String(a.path));
+      case "plugin:opener|reveal_item_in_dir":
+        console.log("reveal", a);
+        return null;
       case "read_thumb":
         throw "yok";
       case "save_thumb":

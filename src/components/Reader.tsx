@@ -39,6 +39,8 @@ import TranslatePopup, { autoLabel, type PopupState } from "./TranslatePopup";
 
 interface Props {
   file: FileEntry;
+  /** Bu sekme şu an görünür mü (arkadaki sekmeler kısayollara tepki vermez) */
+  active: boolean;
   settings: Settings;
   updateSettings: (patch: Partial<Settings>) => void;
   isFavorite: boolean;
@@ -114,6 +116,13 @@ export default function Reader(props: Props) {
   }, [key]);
 
   useEffect(() => setPageInput(String(page)), [page]);
+
+  // Başka sekmeye geçilince açık çeviri penceresi / düğmesi kapansın
+  useEffect(() => {
+    if (props.active) return;
+    setPopup(null);
+    setFloatBtn(null);
+  }, [props.active]);
 
   const getPosition = useCallback(() => props.getPosition(key), [key, props.getPosition]);
   const onPosition = useCallback((p: Position) => props.onPosition(key, p), [key, props.onPosition]);
@@ -300,6 +309,7 @@ export default function Reader(props: Props) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (!props.active) return;
       const ctrl = e.ctrlKey || e.metaKey;
       const inInput = (e.target as Element).closest?.("input, textarea, select");
       if (e.key === "Escape") {
@@ -317,7 +327,8 @@ export default function Reader(props: Props) {
       } else if (k === "d" && isPdf) {
         e.preventDefault();
         setDrawing((d) => !d);
-      } else if (k === "t") {
+      } else if (k === "t" && !e.shiftKey) {
+        // Ctrl+Shift+T: kapatılan sekmeyi geri aç (App yönetir)
         e.preventDefault();
         translateCurrentSelection();
       } else if (k === "f" && isPdf) {

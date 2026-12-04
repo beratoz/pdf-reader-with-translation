@@ -16,6 +16,7 @@ pub fn run() {
             files::read_file_bytes,
             files::read_text_file,
             files::path_exists,
+            files::path_is_dir,
             secrets::set_api_key,
             secrets::has_api_key,
             secrets::delete_api_key,

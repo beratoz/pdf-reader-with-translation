@@ -128,6 +128,12 @@ pub fn path_exists(path: String) -> bool {
     Path::new(&path).exists()
 }
 
+/// Pencereye bırakılan yolun klasör olup olmadığını söyler (klasörse kütüphaneye eklenir).
+#[tauri::command]
+pub fn path_is_dir(path: String) -> bool {
+    Path::new(&path).is_dir()
+}
+
 #[cfg(test)]
 mod tests {
     use super::ensure_kind;
