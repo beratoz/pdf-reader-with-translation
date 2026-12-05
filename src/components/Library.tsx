@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { baseName } from "../lib/paths";
-import { cachedThumb, getThumb } from "../lib/thumbs";
 import { loadView, saveView, useRememberScroll } from "../lib/viewState";
-import { fileKey, type FileEntry, type Position, type RecentItem, type Settings } from "../lib/types";
-import { IconBack, IconClose, IconFolder, IconMd, IconPdf, IconSearch, IconSidebar, IconStar } from "./Icons";
+import { fileKey, type FileEntry, type LibraryFilter, type Position, type RecentItem, type Settings } from "../lib/types";
+import Cover from "./Cover";
+import { IconBack, IconClose, IconFolder, IconSearch, IconSidebar, IconStar } from "./Icons";
 import { progressOf } from "./Sidebar";
 
 interface Props {
@@ -14,61 +14,18 @@ interface Props {
   positions: Record<string, Position>;
   settings: Settings;
   updateSettings: (patch: Partial<Settings>) => void;
+  /** Tümü / PDF / MD / Favori süzgeci (açılış ekranı "Favoriler" ise App bunu "fav" yapar) */
+  kind: LibraryFilter;
+  onKindChange: (k: LibraryFilter) => void;
   onOpen: (f: FileEntry) => void;
   onToggleFavorite: (path: string) => void;
   onBack: () => void;
 }
 
-type KindFilter = "all" | "pdf" | "md" | "fav";
-
-function Cover({ f }: { f: FileEntry }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [src, setSrc] = useState<string | null>(() => cachedThumb(f.path) ?? null);
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    if (src || f.kind !== "pdf") return;
-    const el = ref.current;
-    if (!el) return;
-    let alive = true;
-    // Yalnızca ekrana yaklaşan kartlar için görsel üret
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((e) => e.isIntersecting)) return;
-        io.disconnect();
-        getThumb(f).then((url) => {
-          if (!alive) return;
-          if (url) setSrc(url);
-          else setFailed(true);
-        });
-      },
-      { rootMargin: "300px" },
-    );
-    io.observe(el);
-    return () => {
-      alive = false;
-      io.disconnect();
-    };
-  }, [f.path]);
-
-  return (
-    <div ref={ref} className={`cover ${f.kind}`}>
-      {src ? (
-        <img src={src} alt="" draggable={false} />
-      ) : (
-        <div className="cover-placeholder">
-          {f.kind === "pdf" ? <IconPdf size={34} /> : <IconMd size={34} />}
-          {f.kind === "pdf" && !failed && <span className="spinner small" />}
-        </div>
-      )}
-      <span className={`kind-tag ${f.kind}`}>{f.kind === "pdf" ? "PDF" : "MD"}</span>
-    </div>
-  );
-}
-
 export default function Library(p: Props) {
   const [query, setQuery] = useState("");
-  const [kind, setKind] = useState<KindFilter>("all");
+  const kind = p.kind;
+  const setKind = p.onKindChange;
   // Gizlenen klasörler ve kaydırma konumu bir sonraki açılışta da korunur
   const [closed, setClosed] = useState<Record<string, boolean>>(() => loadView("kutuphane:kapali", {}));
   useEffect(() => saveView("kutuphane:kapali", closed), [closed]);
@@ -121,7 +78,7 @@ export default function Library(p: Props) {
     const fav = p.favorites.has(f.path);
     return (
       <div key={f.path} className="book" onClick={() => p.onOpen(f)} title={f.path}>
-        <Cover f={f} />
+        <Cover f={f} kind={f.kind} />
         <button
           className={`book-star ${fav ? "on" : ""}`}
           title={fav ? "Favorilerden çıkar" : "Favorilere ekle"}
@@ -153,7 +110,7 @@ export default function Library(p: Props) {
         <button className="icon-btn" title="Ana sayfaya dön" onClick={p.onBack}>
           <IconBack />
         </button>
-        <div className="doc-title">Tüm kitaplar</div>
+        <div className="doc-title">{kind === "fav" ? "Favoriler" : "Tüm kitaplar"}</div>
         <span className="muted small">{list.length} dosya</span>
         <div className="grow" />
         <div className="search-box inline">
@@ -172,7 +129,7 @@ export default function Library(p: Props) {
               ["pdf", "PDF"],
               ["md", "MD"],
               ["fav", "Favori"],
-            ] as [KindFilter, string][]
+            ] as [LibraryFilter, string][]
           ).map(([id, label]) => (
             <button key={id} className={kind === id ? "on" : ""} onClick={() => setKind(id)}>
               {label}
@@ -200,7 +157,13 @@ export default function Library(p: Props) {
 
       <div className="library-body" ref={bodyRef}>
         {p.folders.length === 0 && <div className="empty-note">Önce soldan bir klasör açın.</div>}
-        {p.folders.length > 0 && list.length === 0 && <div className="empty-note">Eşleşen dosya yok.</div>}
+        {p.folders.length > 0 && list.length === 0 && (
+          <div className="empty-note">
+            {kind === "fav" && !q
+              ? "Henüz favori yok. Kitapların üzerindeki ☆ simgesiyle favorilere ekleyebilirsiniz."
+              : "Eşleşen dosya yok."}
+          </div>
+        )}
         {sections.map((s) => (
           <section key={s.id} className="lib-section">
             {group && (

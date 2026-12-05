@@ -22,6 +22,7 @@ export const DEFAULT_SETTINGS: Settings = {
   inkSize: 3,
   libraryGroup: true,
   librarySort: "name",
+  startScreen: "last",
 };
 
 let dataStore: Store | null = null;
@@ -92,7 +93,12 @@ export async function savePositions(positions: Record<string, Position>) {
 
 export async function loadSession(): Promise<Session> {
   const s = await data().get<Session>("session");
-  return { tabs: Array.isArray(s?.tabs) ? s.tabs : [], active: s?.active ?? null };
+  return {
+    tabs: Array.isArray(s?.tabs) ? s.tabs : [],
+    active: s?.active ?? null,
+    view: s?.view === "library" ? "library" : "home",
+    libraryKind: (["all", "pdf", "md", "fav"] as const).find((k) => k === s?.libraryKind) ?? "all",
+  };
 }
 export async function saveSession(session: Session) {
   await data().set("session", session);

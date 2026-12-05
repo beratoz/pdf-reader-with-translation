@@ -19,7 +19,8 @@ translates selected text, and lets you draw on PDFs. [English below ↓](#englis
   - `Ctrl+W` kapat · `Ctrl+Shift+T` kapatılanı geri aç · `Ctrl+Tab` / `Ctrl+Shift+Tab` geçiş · `Ctrl+1…9` sekmeye git · `Ctrl+N` ana sayfa
 - **Sürükle-bırak:** PDF veya Markdown dosyasını pencereye sürükleyin, yeni sekmede açılır. Klasör bırakırsanız kütüphaneye eklenir.
 - **Klasör kütüphanesi:** Klasörlerinizi açın; alt klasörlerdeki `.pdf` ve `.md` dosyaları listelenir. Alt klasörler kapalı başlar, arama yapılabilir.
-- **Tümünü gör:** Bütün kitaplar klasörlere göre gruplanmış hâlde, PDF kapak görselleriyle görünür.
+- **Kapak görselleri:** Ana sayfadaki Okumaya devam et ve Favoriler kartlarında ve Tümünü gör ekranında PDF kapakları görünür. Tümünü gör ekranı kitapları klasörlere göre gruplar.
+- **Açılış ekranı:** Uygulama açılınca nereden başlayacağınızı seçin: kaldığınız yer (son okuduğunuz kitap), ana sayfa, tüm kitaplar ya da favoriler.
 - **Kaldığı yeri hatırlama:** PDF'te sayfa, konum ve yakınlaştırma; Markdown'da kaydırma konumu saklanır.
 - **Favoriler ve son okunanlar:** Okuma ilerlemesiyle birlikte. Kayıtlar seçilerek silinebilir; PDF dosyalarına dokunulmaz.
 - **Seçerek çeviri:**
@@ -117,7 +118,8 @@ A lightweight Windows desktop reader for PDF and Markdown files, built with [Tau
 **Features:**
 - Browser-style tabs (reorder, pin, middle-click close, `Ctrl+W`, `Ctrl+Shift+T`, `Ctrl+Tab`), restored on restart.
 - Drag and drop PDF / Markdown files (or a folder) onto the window.
-- Folder library with PDF cover thumbnails.
+- Folder library with PDF cover thumbnails, also on the home screen cards.
+- Choose the start screen: where you left off, home, all books or favorites.
 - Remembers your reading position.
 - Favorites and recent files.
 - Select-to-translate: DeepL → Gemini Flash → Gemma by default, with automatic fallback.

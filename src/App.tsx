@@ -31,6 +31,7 @@ import {
   fileKey,
   type ClearOptions,
   type FileEntry,
+  type LibraryFilter,
   type Position,
   type RecentItem,
   type SessionTab,
@@ -99,8 +100,12 @@ export default function App() {
   const [positions, setPositions] = useState<Record<string, Position>>({});
   const positionsRef = useRef<Record<string, Position>>({});
   const [view, setView] = useState<"home" | "library">("home");
+  /** Tüm kitaplar ekranındaki süzgeç (Tümü / PDF / MD / Favori) */
+  const [libraryKind, setLibraryKind] = useState<LibraryFilter>("all");
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [scanning, setScanning] = useState(false);
+  /** İlk klasör taraması bitti mi (ana sayfadaki kapaklar bunu bekler) */
+  const [filesReady, setFilesReady] = useState(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
 
   // ------------------------------------------------------------ Sekmeler
@@ -150,6 +155,7 @@ export default function App() {
         setFiles(await scan(list));
       } finally {
         setScanning(false);
+        setFilesReady(true);
       }
     },
     [scan],
@@ -173,23 +179,35 @@ export default function App() {
           .filter((_, i) => exists[i])
           .map((t) => newTab(entryFromPath(t.path, t.size), t.pinned));
         const missing = session.tabs.length - restored.length;
-        if (restored.length) {
-          const ordered = pinnedFirst(restored);
-          setTabs(ordered);
+        const ordered = pinnedFirst(restored);
+        if (ordered.length) setTabs(ordered);
+        if (missing > 0) toast(`${missing} sekme açılamadı: dosya bulunamadı`, "error");
+
+        // Açılış ekranı: sekmeler her durumda geri gelir; öne ne çıkacağını ayar belirler
+        if (s.startScreen === "last") {
           const act = session.active ? ordered.find((t) => samePath(t.file.path, session.active!)) : undefined;
           if (act) {
             setActiveId(act.id);
             setMru([act.id]);
           }
+          // Kitap açık değildiyse en son bakılan ekran (ana sayfa / tüm kitaplar / favoriler)
+          if (session.view === "library") {
+            setView("library");
+            setLibraryKind(session.libraryKind ?? "all");
+          }
+        } else if (s.startScreen === "library" || s.startScreen === "favorites") {
+          setView("library");
+          setLibraryKind(s.startScreen === "favorites" ? "fav" : "all");
         }
-        if (missing > 0) toast(`${missing} sekme açılamadı: dosya bulunamadı`, "error");
         sessionLoaded.current = true;
 
         setReady(true);
         if (lib.folders.length) rescanAll(lib.folders);
+        else setFilesReady(true);
       } catch (e) {
         toast(`Veriler yüklenemedi: ${e}`, "error");
         sessionLoaded.current = true;
+        setFilesReady(true);
         setReady(true);
       }
     })();
@@ -211,8 +229,8 @@ export default function App() {
   useEffect(() => {
     if (!sessionLoaded.current) return;
     const active = tabs.find((t) => t.id === activeId);
-    saveSession({ tabs: tabs.map(toSessionTab), active: active?.file.path ?? null });
-  }, [tabs, activeId]);
+    saveSession({ tabs: tabs.map(toSessionTab), active: active?.file.path ?? null, view, libraryKind });
+  }, [tabs, activeId, view, libraryKind]);
 
   // ------------------------------------------------------------ Ayarlar
 
@@ -574,6 +592,7 @@ export default function App() {
           onCollapse={() => updateSettings({ sidebarOpen: false })}
           onShowLibrary={() => {
             activate(null);
+            setLibraryKind("all");
             setView("library");
           }}
           libraryActive={!current && view === "library"}
@@ -631,6 +650,8 @@ export default function App() {
                   positions={positions}
                   settings={settings}
                   updateSettings={updateSettings}
+                  kind={libraryKind}
+                  onKindChange={setLibraryKind}
                   onOpen={openFile}
                   onToggleFavorite={toggleFavorite}
                   onBack={() => setView("home")}
@@ -639,6 +660,8 @@ export default function App() {
                 <Home
                   hasFolders={folders.length > 0}
                   fileCount={files.length}
+                  files={files}
+                  filesReady={filesReady}
                   recent={recent}
                   favorites={favFiles}
                   positions={positions}
@@ -648,7 +671,14 @@ export default function App() {
                   onOpenRecent={openRecent}
                   onOpen={openFile}
                   onOpenSettings={() => setSettingsOpen(true)}
-                  onShowLibrary={() => setView("library")}
+                  onShowLibrary={() => {
+                    setLibraryKind("all");
+                    setView("library");
+                  }}
+                  onShowFavorites={() => {
+                    setLibraryKind("fav");
+                    setView("library");
+                  }}
                   onRemoveRecent={(r) => clearReading([r], { recent: true, progress: false, translations: false })}
                 />
               )}

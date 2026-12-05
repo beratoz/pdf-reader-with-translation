@@ -6,7 +6,7 @@ import { cacheClear, cacheCount } from "../lib/store";
 import { PAGE_PRESETS, THEMES } from "../lib/themes";
 import { resetCooldowns } from "../lib/translate";
 import { allProviders, getProvider, KIND_LABEL } from "../lib/providers";
-import type { ClearOptions, EngineMode, PageMode, Provider, Settings } from "../lib/types";
+import type { ClearOptions, EngineMode, PageMode, Provider, Settings, StartScreen } from "../lib/types";
 import ProviderForm from "./ProviderForm";
 import { IconArrowDown, IconArrowUp, IconClose, IconExternal } from "./Icons";
 
@@ -505,6 +505,34 @@ export default function SettingsModal({ settings: s, update, onClose, onClearAll
               “Temaya uydur” ve “Özel renk”, PDF'teki yazı ve arka planı seçilen renklere boyar; göz yormadan
               okumak için idealdir. Markdown dosyaları da aynı renkleri kullanır.
             </p>
+
+            <div className="field">
+              <span>Uygulama açılınca</span>
+              <div className="seg">
+                {(
+                  [
+                    ["last", "Kaldığım yer"],
+                    ["home", "Ana sayfa"],
+                    ["library", "Tüm kitaplar"],
+                    ["favorites", "Favoriler"],
+                  ] as [StartScreen, string][]
+                ).map(([id, label]) => (
+                  <button key={id} className={s.startScreen === id ? "on" : ""} onClick={() => update({ startScreen: id })}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <p className="hint">
+              {s.startScreen === "last"
+                ? "En son açık olan kitap kaldığınız sayfadan; kitap açık değilse en son baktığınız ekran açılır."
+                : s.startScreen === "home"
+                  ? "Okumaya devam et ve Favoriler listesiyle ana sayfa açılır."
+                  : s.startScreen === "library"
+                    ? "Tüm kitaplarınız kapaklarıyla listelenir."
+                    : "Yalnızca favorilere eklediğiniz kitaplar listelenir."}{" "}
+              Açık sekmeleriniz her durumda geri gelir.
+            </p>
           </section>
 
           {/* ---------------------------------------------------------- Veriler */}
@@ -574,6 +602,11 @@ export default function SettingsModal({ settings: s, update, onClose, onClearAll
               <div><kbd>Ctrl</kbd>+<kbd>+</kbd>/<kbd>−</kbd> Yakınlaştır / uzaklaştır</div>
               <div><kbd>Ctrl</kbd>+<kbd>0</kbd> Genişliğe sığdır</div>
               <div><kbd>Ctrl</kbd>+<kbd>,</kbd> Ayarlar</div>
+              <div><kbd>Ctrl</kbd>+<kbd>W</kbd> Sekmeyi kapat</div>
+              <div><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd> Kapatılan sekmeyi geri aç</div>
+              <div><kbd>Ctrl</kbd>+<kbd>Tab</kbd> Sonraki sekme</div>
+              <div><kbd>Ctrl</kbd>+<kbd>1</kbd>…<kbd>9</kbd> Sekmeye git</div>
+              <div><kbd>Ctrl</kbd>+<kbd>N</kbd> Ana sayfa</div>
             </div>
           </section>
         </div>

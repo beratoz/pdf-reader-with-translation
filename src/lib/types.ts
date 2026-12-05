@@ -35,6 +35,10 @@ export interface Provider {
 }
 
 export type ThemeId = "light" | "sepia" | "dark" | "night";
+/** Uygulama açılınca ne gösterilsin */
+export type StartScreen = "last" | "home" | "library" | "favorites";
+/** Tüm kitaplar ekranındaki süzgeç */
+export type LibraryFilter = "all" | "pdf" | "md" | "fav";
 export type PageMode = "original" | "theme" | "custom";
 
 export interface Settings {
@@ -64,6 +68,8 @@ export interface Settings {
   /** Tümünü gör ekranı */
   libraryGroup: boolean;
   librarySort: "name" | "recent";
+  /** Açılış ekranı: kaldığım yer (son sekme) / ana sayfa / tüm kitaplar / favoriler */
+  startScreen: StartScreen;
 }
 
 export interface ClearOptions {
@@ -107,8 +113,12 @@ export interface SessionTab {
 
 export interface Session {
   tabs: SessionTab[];
-  /** Etkin sekmenin yolu; null = ana sayfa */
+  /** Etkin sekmenin yolu; null = ana sayfa / kütüphane */
   active: string | null;
+  /** Sekme açık değilken görünen ekran */
+  view?: "home" | "library";
+  /** Kütüphane ekranındaki süzgeç (Tümü / Favori …) */
+  libraryKind?: LibraryFilter;
 }
 
 export interface RecentItem {
